@@ -1079,8 +1079,18 @@ function render(){
   if(phase==='victory'){drawBattleScene(tick);dParts();drawHUD();drawVictory();drawDlg();X.restore();return;}
   X.restore();
 }
-function loop(){update();render();requestAnimationFrame(loop);}
-initTS();initBgAntons();loop();
+function loop(ts){
+  if(!loop._last)loop._last=ts;
+  let delta=ts-loop._last;loop._last=ts;
+  if(delta>250)delta=250;
+  loop._acc=(loop._acc||0)+delta;
+  const STEP=1000/60;
+  let steps=0;
+  while(loop._acc>=STEP&&steps<5){update();loop._acc-=STEP;steps++;}
+  render();
+  requestAnimationFrame(loop);
+}
+initTS();initBgAntons();requestAnimationFrame(loop);
 </script>
 </body>
 </html>
